@@ -4,16 +4,16 @@
   "description": "Portfolio of Ahmad Bilto, Unity gameplay and tools developer.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070914",
-  "theme_color": "#070914",
+  "background_color": "#ffffff",
+  "theme_color": "#b54254",
   "icons": [
     {
-      "src": "/icon-192.png",
+      "src": "/icon-192.png?v=3",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-512.png?v=3",
       "sizes": "512x512",
       "type": "image/png"
     }

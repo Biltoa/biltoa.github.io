@@ -1,5 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { imageSize } from 'image-size'
+import { readFileSync } from 'node:fs'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -7,10 +9,18 @@ import { join, resolve } from 'node:path'
 import { projects } from './src/data/projects'
 import {
   SITE_ORIGIN,
-  absoluteSiteUrl,
-  projectDescription,
+  HOME_IMAGE,
+  previewAlt,
+  projectImage,
   projectStructuredData,
 } from './src/data/seo'
+
+const previewSizes = Object.fromEntries(
+  [HOME_IMAGE, ...projects.map(projectImage)].map(url => {
+    const { width, height } = imageSize(readFileSync(join('public', new URL(url).pathname)))
+    return [url, { width, height }]
+  }),
+)
 
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (character) => {
@@ -40,12 +50,31 @@ function staticProjectPages(): Plugin {
       const outputDirectory = resolve(process.cwd(), outputOptions.dir ?? 'dist')
       const template = await readFile(join(outputDirectory, 'index.html'), 'utf8')
 
+      // GitHub Pages needs physical entries even for routes handled by React.
+      for (const alias of ['projects', 'gameplay']) {
+        const directory = join(outputDirectory, alias)
+        await mkdir(directory, { recursive: true })
+        await writeFile(join(directory, 'index.html'), template)
+      }
+
+      const routes = ['/', ...projects.map(project => `/projects/${project.slug}/`)]
+      const locations = routes.map(route => `  <url><loc>${SITE_ORIGIN}${route}</loc></url>`)
+      await writeFile(join(outputDirectory, 'sitemap.xml'), [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ...locations,
+        '</urlset>',
+        '',
+      ].join('\n'))
+
       await Promise.all(
         projects.map(async (project) => {
           const title = `${project.title} | Ahmad Bilto`
-          const description = projectDescription(project)
+          const description = project.description
           const canonical = `${SITE_ORIGIN}/projects/${project.slug}/`
-          const image = absoluteSiteUrl(project.thumb ?? '/social-card.png')
+          const image = projectImage(project)
+          const { width, height } = previewSizes[image]
+          const imageAlt = escapeHtml(previewAlt(project))
           const projectType = project.type === 'game' ? 'Game' : 'Unity editor tool'
           const overview = project.overview.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('')
           const projectShell = `<main class="seo-shell seo-shell--project"><div class="seo-shell__inner"><p><a href="/">← Ahmad Bilto</a></p><p class="seo-shell__eyebrow">${projectType}</p><h1>${escapeHtml(project.title)}</h1><p class="seo-shell__role">${escapeHtml(project.subtitle)}</p><p class="seo-shell__copy">${escapeHtml(project.blurb)}</p><h2>Overview</h2>${overview}</div></main>`
@@ -66,10 +95,13 @@ function staticProjectPages(): Plugin {
           html = replaceElementById(html, 'og-type', '<meta id="og-type" property="og:type" content="article">')
           html = replaceElementById(html, 'og-url', `<meta id="og-url" property="og:url" content="${canonical}">`)
           html = replaceElementById(html, 'og-image', `<meta id="og-image" property="og:image" content="${image}">`)
-          html = replaceElementById(html, 'og-image-alt', `<meta id="og-image-alt" property="og:image:alt" content="${escapeHtml(`${project.title} by Ahmad Bilto`)}">`)
+          html = replaceElementById(html, 'og-image-width', `<meta id="og-image-width" property="og:image:width" content="${width}">`)
+          html = replaceElementById(html, 'og-image-height', `<meta id="og-image-height" property="og:image:height" content="${height}">`)
+          html = replaceElementById(html, 'og-image-alt', `<meta id="og-image-alt" property="og:image:alt" content="${imageAlt}">`)
           html = replaceElementById(html, 'twitter-title', `<meta id="twitter-title" name="twitter:title" content="${escapeHtml(title)}">`)
           html = replaceElementById(html, 'twitter-description', `<meta id="twitter-description" name="twitter:description" content="${escapeHtml(description)}">`)
           html = replaceElementById(html, 'twitter-image', `<meta id="twitter-image" name="twitter:image" content="${image}">`)
+          html = replaceElementById(html, 'twitter-image-alt', `<meta id="twitter-image-alt" name="twitter:image:alt" content="${imageAlt}">`)
           html = html.replace(
             /<script id="structured-data" type="application\/ld\+json">.*?<\/script>/is,
             `<script id="structured-data" type="application/ld+json">${JSON.stringify(projectStructuredData(project)).replaceAll('<', '\\u003c')}</script>`,
@@ -474,6 +506,7 @@ function unityBuildHeaders(): Plugin {
 // If this ever moves to a GitHub Pages project repo, set base: '/repo-name/'.
 export default defineConfig({
   base: '/',
+  define: { __PREVIEW_SIZES__: JSON.stringify(previewSizes) },
   plugins: [unityBuildHeaders(), react(), staticProjectPages()],
   server: {
     port: 5173,

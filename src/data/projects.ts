@@ -47,7 +47,9 @@ export interface Project {
   engine: string
   role: string
   team: string
-  /** One-line hook used on the card and in search. */
+  /** Search and social preview copy. */
+  description: string
+  /** One-line hook used on the card. */
   blurb: string
   /** Detail page intro paragraphs. */
   overview: string[]
@@ -67,6 +69,7 @@ export const projects: Project[] = [
   /* ------------------------------------------------------------------ GAMES */
   {
     slug: 'realistic-hajwala',
+    description: 'I built and published Realistic Hajwala, a multiplayer drifting game for iOS and Android with vehicle tuning, online cruising and over 200,000 downloads.',
     title: 'Realistic Hajwala',
     subtitle: 'Solo indie mobile game · self-published under Tazigra',
     type: 'game',
@@ -115,6 +118,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'gravity-grid',
+    description: 'I designed and shipped Gravity Grid, a mobile puzzle game about flipping gravity, with hand-built levels that introduce new rules as players progress.',
     title: 'Gravity Grid',
     subtitle: 'Solo indie mobile puzzle · self-published under Tazigra',
     type: 'game',
@@ -155,6 +159,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'word-shift',
+    description: 'I built Word Shift, a mobile puzzle game where the board moves as you play. My work covered word validation, board generation and monetization.',
     title: 'Word Shift',
     subtitle: 'Solo indie mobile puzzle · self-published under Tazigra',
     type: 'game',
@@ -195,6 +200,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'highway-drifter-online',
+    description: 'I adapted Highway Drifter for Steam and PlayStation, working on vehicle controls, gamepad support, performance and console certification.',
     title: 'Highway Drifter: Hajwala Online',
     subtitle: 'Mobile · Steam · PS4 / PS5',
     type: 'game',
@@ -240,6 +246,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'highway-drifter-mobile',
+    description: 'I worked on Highway Drifter for mobile, adding features and content and fixing gameplay issues while the drifting game was live.',
     title: 'Highway Drifter: Hajwala Drift',
     subtitle: 'Mobile live-ops on a shipped title',
     type: 'game',
@@ -278,6 +285,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'amer-fighting',
+    description: 'I worked on the Steam and PlayStation 5 releases of Amer Fighting, adding features, fixing gameplay issues and preparing for console certification.',
     title: 'Amer Fighting',
     subtitle: 'Steam · PS5',
     type: 'game',
@@ -316,6 +324,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'amer-chase',
+    description: 'I maintained and extended Amer: The Chase, Hit and Run, shipping updates and fixes for players of the live chase game.',
     title: 'Amer: The Chase, Hit and Run',
     subtitle: 'Mobile and PlayStation · live updates',
     type: 'game',
@@ -353,6 +362,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'amer-tycoon',
+    description: 'I built the progression, offline earnings, upgrade economy and save system for Amer Tycoon, an idle game developed in Unity.',
     title: 'Amer Tycoon: Idle',
     subtitle: 'Built from scratch · mobile idle',
     type: 'game',
@@ -393,6 +403,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'amer-cop-pursuit',
+    description: 'I shipped updates and fixes for Amer: Cop Pursuit, a police pursuit racing game on mobile and console.',
     title: 'Amer: Cop Pursuit',
     subtitle: 'Mobile · Steam · PlayStation',
     type: 'game',
@@ -430,6 +441,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'rooftop-run',
+    description: 'I maintained Rooftop Run, a live endless runner, fixing issues and updating builds as operating systems and app store requirements changed.',
     title: 'Rooftop Run',
     subtitle: 'Mobile endless runner · live updates',
     type: 'game',
@@ -468,6 +480,7 @@ export const projects: Project[] = [
   /* ------------------------------------------------------------------ TOOLS */
   {
     slug: 'nav-mcp',
+    description: 'NAV MCP connects multiple Unity editors to one MCP server. Six tools expose 92 operations for reading scenes and batching changes on the main thread.',
     title: 'NAV MCP',
     subtitle: 'One external server that connects automation clients to every Unity Editor I have open.',
     type: 'tool',
@@ -534,6 +547,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'mesh-atlas-builder',
+    description: 'My Unity tool combines props into a single mesh and texture atlas. On a street of market stalls, it reduced draw calls from 2,160 to 180.',
     title: 'Mesh Atlas Builder',
     subtitle: 'Mesh and material combiner with a generated texture atlas',
     type: 'tool',
@@ -580,6 +594,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'gpu-instanced-painter',
+    description: 'My Unity editor tool lets artists recolor four zones on each mesh instance while keeping a single material and one draw batch.',
     title: 'GPU Instanced Painter',
     subtitle: 'Vertex color combiner with a GPU instanced recoloring shader',
     type: 'tool',
@@ -626,6 +641,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'icon-generator',
+    description: 'Sprite Generator turns 3D assets into inventory icons inside Unity. It handles framing, lighting, outlines and sprite export without a separate render scene.',
     title: 'Sprite Generator',
     subtitle: '3D asset to UI sprite, without a render scene',
     type: 'tool',
@@ -671,6 +687,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'shadow-baker',
+    description: 'Shadow Baker converts shadows from static objects into sprites in Unity, reducing the cost of rendering shadows in scenes with fixed lighting.',
     title: 'Shadow Baker',
     subtitle: 'Static realtime shadows baked down to ground sprites',
     type: 'tool',
@@ -716,6 +733,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'texture-optimizer',
+    description: 'Texture Optimizer audits Unity texture import settings, previews rule changes before applying them and measures their impact on build size.',
     title: 'Texture Optimizer',
     subtitle: 'Folder scoped texture import rules across the whole project',
     type: 'tool',
@@ -761,6 +779,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'lod-baker',
+    description: 'My Unity tool generates levels of detail while preserving mesh boundaries and UV seams, then bakes a billboard impostor for distant objects.',
     title: 'LODs and Impostor Baker',
     subtitle: 'LOD chain generation, with an impostor at the far end',
     type: 'tool',
@@ -806,6 +825,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'validator',
+    description: 'My Unity validator checks scenes and assets for missing scripts, broken shaders, null references and import settings that violate project rules.',
     title: 'Project Validator',
     subtitle: 'The pass that runs before the build does',
     type: 'tool',
@@ -850,6 +870,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'build-pipeline',
+    description: 'I automated Unity builds for the App Store, Google Play, Steam and PlayStation, including signing, backend configuration and versioning.',
     title: 'Build Pipeline',
     subtitle: 'Every store build for a release, from one button',
     type: 'tool',

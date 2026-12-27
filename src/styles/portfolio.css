@@ -78,10 +78,8 @@ body, #main { overflow-x: clip; }
 }
 .masthead :is([aria-current], a:hover, .monogram) { opacity: 1; }
 .masthead a:hover { transform: translateY(-3px); }
-.monogram svg { display: block; width: clamp(66px, 5.6vw, 85px); transition: transform .35s; }
-.monogram-b { fill: white; transition: fill .35s; }
-.compact .monogram-b { fill: var(--coral); }
-.compact .monogram svg { transform: scale(.78); }
+.monogram svg { display: block; width: clamp(66px, 5.6vw, 85px); fill: white; transition: transform .35s, fill .35s; }
+.compact .monogram svg { transform: scale(.78); fill: #25242c; }
 
 /* Layer anchors move with the crop. Every illustration retains its native ratio. */
 .lookout {

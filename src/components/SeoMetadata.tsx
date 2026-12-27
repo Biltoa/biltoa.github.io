@@ -6,11 +6,14 @@ import {
   HOME_IMAGE,
   HOME_TITLE,
   SITE_ORIGIN,
-  absoluteSiteUrl,
   homeStructuredData,
-  projectDescription,
+  previewAlt,
+  projectImage,
   projectStructuredData,
 } from '../data/seo'
+
+// Vite measures the same files for the static HTML and client-side routes.
+declare const __PREVIEW_SIZES__: Record<string, { width: number; height: number }>
 
 function setContent(selector: string, content: string) {
   document.querySelector<HTMLMetaElement>(selector)?.setAttribute('content', content)
@@ -25,10 +28,11 @@ export default function SeoMetadata() {
     const project = slug ? getProject(decodeURIComponent(slug)) : undefined
     const isProject = Boolean(project)
     const title = project ? `${project.title} | Ahmad Bilto` : HOME_TITLE
-    const description = project ? projectDescription(project) : HOME_DESCRIPTION
+    const description = project?.description ?? HOME_DESCRIPTION
     const canonical = project ? `${SITE_ORIGIN}/projects/${project.slug}/` : `${SITE_ORIGIN}/`
-    const image = project ? absoluteSiteUrl(project.thumb ?? '/social-card.png') : HOME_IMAGE
-    const imageAlt = project ? `${project.title} by Ahmad Bilto` : 'Ahmad Bilto, Unity Gameplay and Tools Developer'
+    const image = project ? projectImage(project) : HOME_IMAGE
+    const { width, height } = __PREVIEW_SIZES__[image]
+    const imageAlt = previewAlt(project)
 
     document.title = title
     document.querySelector<HTMLLinkElement>('#canonical-link')?.setAttribute('href', canonical)
@@ -38,10 +42,13 @@ export default function SeoMetadata() {
     setContent('#og-type', isProject ? 'article' : 'profile')
     setContent('#og-url', canonical)
     setContent('#og-image', image)
+    setContent('#og-image-width', String(width))
+    setContent('#og-image-height', String(height))
     setContent('#og-image-alt', imageAlt)
     setContent('#twitter-title', title)
     setContent('#twitter-description', description)
     setContent('#twitter-image', image)
+    setContent('#twitter-image-alt', imageAlt)
 
     const structuredData = document.querySelector<HTMLScriptElement>('#structured-data')
     if (structuredData) {
