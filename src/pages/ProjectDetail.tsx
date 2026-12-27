@@ -62,10 +62,6 @@ export default function ProjectDetail() {
   // of the project you just left.
   useEffect(() => setZoomed(null), [slug])
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [slug])
-
   if (!project) {
     return (
       <div className="page">
@@ -77,8 +73,8 @@ export default function ProjectDetail() {
             project
           </h1>
           <p>That slug does not exist. It may have been renamed.</p>
-          <Link className="btn" to="/" style={{ marginTop: 24 }}>
-            ← Back to the camp
+          <Link className="btn" to="/?show=All#projects" style={{ marginTop: 24 }}>
+            ← All projects
           </Link>
         </div>
       </div>
@@ -91,8 +87,8 @@ export default function ProjectDetail() {
     <div className="page">
       <header className="detail-hero">
         <div className="wrap detail-hero__inner">
-          <Link className="backlink" to="/">
-            ← Back to the camp
+          <Link className="backlink" to="/?show=All#projects">
+            ← All projects
           </Link>
 
           <div
@@ -197,14 +193,14 @@ export default function ProjectDetail() {
             <h3>Tags</h3>
             <div className="chips">
               {project.tags.map((t) => (
-                <Link className="chip" key={t} to={`/projects?tags=${encodeURIComponent(t)}`}>
+                <Link className="chip" key={t} to={`/?tags=${encodeURIComponent(t)}#projects`}>
                   {t}
                 </Link>
               ))}
             </div>
           </div>
 
-          {project.type === 'game' && project.links && project.links.length > 0 && (
+          {project.links && project.links.length > 0 && (
             <div className="panel">
               <h3>Links</h3>
               <div className="stack" style={{ gap: 10 }}>

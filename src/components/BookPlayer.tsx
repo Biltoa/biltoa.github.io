@@ -112,6 +112,7 @@ export default function BookPlayer({
       // Escape handler would otherwise walk the reader out of the tent from
       // underneath it.
       if (e.key !== 'Escape') return
+      e.preventDefault()
       e.stopPropagation()
       close()
     }
@@ -174,11 +175,8 @@ export default function BookPlayer({
             <>
               {unity.status === 'missing' && (
                 <div>
-                  <h3>No build installed</h3>
-                  <p>
-                    Drop a Unity WebGL build into <code>public/unity/Build/</code> and this page
-                    picks it up.
-                  </p>
+                  <h3>The demo is unavailable</h3>
+                  <p>Please try again later or browse the projects below.</p>
                 </div>
               )}
 
@@ -206,7 +204,7 @@ export default function BookPlayer({
 
         <div className="bookplayer__controls" data-portrait={mobilePortrait || undefined}>
           <button className="btn btn--ghost bookplayer__back" data-sfx="back" onClick={close}>
-            ← Back to the fire {!MOBILE_EXPERIENCE && <kbd>Esc</kbd>}
+            ← Exit demo {!MOBILE_EXPERIENCE && <kbd>Esc</kbd>}
           </button>
           {!mobilePortrait && !MOBILE_EXPERIENCE && <button
             className="btn btn--ghost"

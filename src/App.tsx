@@ -1,125 +1,106 @@
-import { useEffect, useLayoutEffect } from 'react'
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import BackToFire from './components/BackToFire'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import Footer from './components/Footer'
 import SeoMetadata from './components/SeoMetadata'
-import About from './pages/About'
+import Portfolio from './pages/Portfolio'
 import ProjectDetail from './pages/ProjectDetail'
-import {
-  resumeAudio,
-  resumeInteractionAudio,
-  sfxUiClick,
-  sfxUiHover,
-  suspendAudio,
-} from './lib/audio'
 import { MOBILE_EXPERIENCE } from './lib/graphics'
 
-function ScrollToTop() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [pathname])
-  return null
+const sections = ['home', 'about', 'projects', 'contact']
+
+function Navigation() {
+  const { pathname, hash, key } = useLocation()
+  const action = useNavigationType()
+  const [current, setCurrent] = useState('home')
+  const [compact, setCompact] = useState(false)
+  const landing = pathname === '/'
+  const positions = useRef(new Map<string, number>())
+
+  useLayoutEffect(() => {
+    const previous = history.scrollRestoration
+    history.scrollRestoration = 'manual'
+    return () => { history.scrollRestoration = previous }
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!landing) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      return
+    }
+    // Returning from a project should restore the selected tile, even on a long list.
+    const saved = positions.current.get(key)
+    if (action === 'POP' && saved !== undefined) {
+      window.scrollTo({ top: saved, behavior: 'instant' })
+      return
+    }
+    const target = document.getElementById(hash.slice(1) || 'home')
+    target?.scrollIntoView({ behavior: action === 'PUSH' ? 'auto' : 'instant' })
+  }, [pathname, hash, key, action, landing])
+
+  useLayoutEffect(() => {
+    if (!landing) return
+    const targets = sections.map(id => document.getElementById(id)!)
+    function update() {
+      positions.current.set(key, window.scrollY)
+      setCompact(window.scrollY > 48)
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
+      const visible = targets.filter(el => el.getBoundingClientRect().top <= window.innerHeight * 0.33)
+      setCurrent(atEnd ? 'contact' : visible[visible.length - 1]?.id || 'home')
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [landing, key])
+
+  const navLink = (id: string) => (
+    <Link to={'/#' + id} aria-current={(landing ? current : 'projects') === id ? 'location' : undefined}>
+      {id}
+    </Link>
+  )
+  return (
+    <header className={'masthead' + (compact || !landing ? ' compact' : '')}>
+      <nav aria-label="Main navigation">
+        {navLink('home')}
+        {navLink('about')}
+        <Link className="monogram" to="/#home" aria-label="Ahmad Bilto home">
+          <svg viewBox="0 0 88 52" fill="currentColor" aria-hidden="true">
+            <path d="M0 48 31 4h12l9 44H40l-6-30-10 15h9l2 9H18l-4 6Z"/>
+            <path fillRule="evenodd" d="M47 4h25c14 0 17 15 6 22 10 6 5 22-8 22H56l-2-10h15c5 0 6-8 0-8H52l-2-9h19c5 0 6-8 1-8H49Z"/>
+          </svg>
+        </Link>
+        {navLink('projects')}
+        {navLink('contact')}
+      </nav>
+    </header>
+  )
 }
 
 export default function App() {
-  const { pathname } = useLocation()
-  // The landing page is the campsite, and the camp is the navigation. The flat
-  // pages are the long version of what the journals say, so all they need is a
-  // way back to the fire.
-  const landing = pathname === '/'
-
+  const { pathname, search } = useLocation()
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = 'light'
+    document.documentElement.dataset.surface = 'work'
     document.documentElement.dataset.mobile = String(MOBILE_EXPERIENCE)
   }, [])
 
-  useEffect(() => {
-    const selector = 'button:not(:disabled), a[href], [role="button"]:not([aria-disabled="true"])'
-    const targetFor = (target: EventTarget | null) =>
-      target instanceof Element ? (target.closest(selector) as HTMLElement | null) : null
-
-    // Safari will not allow audio before the first real gesture. The landing
-    // page unlocks the complete camp mix; written pages unlock UI sounds only.
-    const unlock = () => (landing ? resumeAudio() : resumeInteractionAudio())
-    const hover = (event: PointerEvent) => {
-      const target = targetFor(event.target)
-      if (!target || (event.relatedTarget instanceof Node && target.contains(event.relatedTarget))) return
-      sfxUiHover()
-    }
-    const click = (event: MouseEvent) => {
-      // Treat the click itself as a second unlock opportunity. On iOS a
-      // pointerdown resume can remain pending; the subsequent trusted click is
-      // often the event that is allowed to open the audio output.
-      unlock()
-      const target = targetFor(event.target)
-      if (!target) return
-      const kind = target.dataset.sfx
-      sfxUiClick(
-        kind === 'toggle' || kind === 'fullscreen' || kind === 'back' ? kind : 'click'
-      )
-    }
-    const suspendIfHidden = () => {
-      if (document.visibilityState !== 'visible') suspendAudio()
-    }
-
-    window.addEventListener('pointerdown', unlock, true)
-    window.addEventListener('keydown', unlock, true)
-    if (MOBILE_EXPERIENCE) {
-      window.addEventListener('blur', suspendAudio)
-      window.addEventListener('pagehide', suspendAudio)
-      document.addEventListener('visibilitychange', suspendIfHidden)
-    }
-    document.addEventListener('pointerover', hover)
-    document.addEventListener('click', click, true)
-    return () => {
-      window.removeEventListener('pointerdown', unlock, true)
-      window.removeEventListener('keydown', unlock, true)
-      if (MOBILE_EXPERIENCE) {
-        window.removeEventListener('blur', suspendAudio)
-        window.removeEventListener('pagehide', suspendAudio)
-        document.removeEventListener('visibilitychange', suspendIfHidden)
-      }
-      document.removeEventListener('pointerover', hover)
-      document.removeEventListener('click', click, true)
-    }
-  }, [landing])
-
-  // The camp is warm paper; the written-out work is a dark reading surface set
-  // in a single face. They are different rooms, so the switch is on the root
-  // element rather than on a wrapper — the footer and the way back to the fire
-  // sit outside the page and have to change with it.
-  useLayoutEffect(() => {
-    document.documentElement.dataset.surface = landing ? 'camp' : 'work'
-    if (MOBILE_EXPERIENCE) {
-      const mobileTheme = document.querySelector<HTMLMetaElement>('#mobile-theme-color')
-      mobileTheme?.setAttribute('content', landing ? '#070914' : '#EFE9DF')
-    }
-  }, [landing])
-
   return (
     <>
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
+      <a className="skip-link" href="#main">Skip to content</a>
       <SeoMetadata />
-      {!landing && <BackToFire />}
-      <ScrollToTop />
-
-      <main>
+      <Navigation />
+      <main id="main">
         <Routes>
-          <Route path="/" element={<About />} />
+          <Route path="/" element={<Portfolio />} />
           <Route path="/projects/:slug" element={<ProjectDetail />} />
-          {/* The gameplay page and the projects index are both gone: the build
-              plays inside the journal and the journal *is* the index, so a
-              second page listing the same work was a fork in the road with
-              nothing at the end of it. Anything still pointing at either lands
-              on the camp. */}
+          <Route path="/projects" element={<Navigate to={'/' + search + '#projects'} replace />} />
+          <Route path="/gameplay" element={<Navigate to="/#gameplay" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-
-      {!landing && <Footer />}
+      {pathname !== '/' && <Footer />}
     </>
   )
 }

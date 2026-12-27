@@ -1,5 +1,21 @@
 # Ahmad Bilto — Portfolio
 
-Personal portfolio for Ahmad Bilto, a Unity gameplay and tools developer.
+[ahmadbilto.com](https://ahmadbilto.com) is a React, TypeScript and Vite site for Ahmad Bilto’s games, gameplay demo and Unity editor tools.
 
-[Visit ahmadbilto.com](https://ahmadbilto.com)
+## Local preview
+
+Install dependencies with `npm ci` and start the site with `npm run dev`. Run `npm run build` followed by `npm run preview` to inspect the static site.
+
+The desktop drift demo needs the large data file hosted in this repository’s GitHub release. To install it in a new checkout, run the following command once.
+
+```sh
+gh release download unity-webgl-v1 --repo Biltoa/biltoa.github.io --pattern WebGL.data.unityweb --dir public/unity/Build
+```
+
+The file is ignored by Git. The mobile demo is already included. The homepage only loads the player on request.
+
+## Editing the site
+
+- Edit profile information and project descriptions in `src/data/profile.ts` and `src/data/projects.ts`. The featured selection and its short introductions are in `src/pages/Portfolio.tsx`.
+- The forest layers are composed in `src/components/Lookout.tsx`. Entrance timing, the bird sprite, responsive placement and reduced motion settings live in `src/styles/portfolio.css`. See [artwork sources](public/media/forest/SOURCES.md).
+- The GitHub Pages workflow builds on pushes to `main`. It retrieves the desktop demo data, generates an HTML entry for every project and copies `public/CNAME` into the deployment.

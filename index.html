@@ -12,8 +12,7 @@
       name="description"
       content="Unity gameplay and tools developer with 10 shipped titles across mobile, Steam, and PlayStation. Creator of a multiplayer driving game with 200K+ downloads."
     />
-    <meta id="mobile-theme-color" name="theme-color" content="#070914" media="(max-width: 760px), (max-height: 500px)" />
-    <meta name="theme-color" content="#EFE9DF" media="(min-width: 761px) and (min-height: 501px)" />
+    <meta name="theme-color" content="#210f1d" />
     <link rel="canonical" id="canonical-link" href="https://ahmadbilto.com/" />
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" sizes="any" />
@@ -79,40 +78,7 @@
     <style id="seo-shell-styles">
       .seo-shell{box-sizing:border-box;min-height:100vh;padding:clamp(32px,8vw,96px);background:#070914;color:#fdf6ea;font-family:Arial,sans-serif}.seo-shell__inner{max-width:760px}.seo-shell__eyebrow{color:#ffba60;font-size:.75rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase}.seo-shell h1{margin:.25em 0 .15em;font-size:clamp(3rem,10vw,7rem);line-height:.9}.seo-shell__role{color:#ffba60;font-size:clamp(1rem,2vw,1.35rem)}.seo-shell__copy{max-width:650px;font-size:1.1rem;line-height:1.6}.seo-shell a{color:#ffd98a}.seo-shell ul{padding-left:1.25rem;line-height:1.8}.seo-shell--project{background:#efe9df;color:#14161a}.seo-shell--project a,.seo-shell--project .seo-shell__role{color:#8a4f00}
     </style>
-    <!--
-      Only the landing route owns the 3D camp. Create its preload hints here,
-      before the app module, but do not make a direct /projects/* visit download
-      megabytes of camp assets it will never display. Every hinted URL matches
-      the eventual loader request exactly, including CORS mode and cache-buster.
-    -->
-    <script>
-      if (location.pathname === '/' || location.pathname === '/index.html') {
-        const hints = [
-          ['/models/tent-painted-blue-final.glb?v=4', 'fetch'],
-          ['/models/campsite-kit.glb?v=2', 'fetch'],
-          ['/models/bench-setups.glb', 'fetch'],
-          ['/draco/draco_wasm_wrapper.js', 'fetch'],
-          ['/draco/draco_decoder.wasm', 'fetch', 'application/wasm'],
-          ['/textures/tent-cloth/fabric030-neutral/Fabric030_Packed.webp', 'image'],
-          ['/textures/T_Dirt_Ground_C.webp', 'image'],
-          ['/textures/T_Dirt_Ground_N.webp', 'image'],
-          ['/fonts/archivo-latin-var.woff2', 'font', 'font/woff2'],
-          ['/fonts/archivo-black-latin.woff2', 'font', 'font/woff2'],
-          ['/fonts/eb-garamond-latin-var.woff2', 'font', 'font/woff2'],
-          ['/fonts/eb-garamond-italic-latin-var.woff2', 'font', 'font/woff2'],
-          ['/fonts/jetbrains-mono-latin-var.woff2', 'font', 'font/woff2'],
-        ]
-        for (const [href, as, type] of hints) {
-          const link = document.createElement('link')
-          link.rel = 'preload'
-          link.href = href
-          link.as = as
-          link.crossOrigin = 'anonymous'
-          if (type) link.type = type
-          document.head.append(link)
-        }
-      }
-    </script>
+    <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <script>
