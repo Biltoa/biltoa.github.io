@@ -79,6 +79,8 @@ body, #main { overflow-x: clip; }
 .masthead :is([aria-current], a:hover, .monogram) { opacity: 1; }
 .masthead a:hover { transform: translateY(-3px); }
 .monogram svg { display: block; width: clamp(66px, 5.6vw, 85px); transition: transform .35s; }
+.monogram-b { fill: white; transition: fill .35s; }
+.compact .monogram-b { fill: var(--coral); }
 .compact .monogram svg { transform: scale(.78); }
 
 /* Layer anchors move with the crop. Every illustration retains its native ratio. */
@@ -266,7 +268,7 @@ body, #main { overflow-x: clip; }
   z-index: 2;
   inset: auto 9% 12%;
 }
-.socials, .socials a, .ambience, .waveform, .explore {
+.socials, .socials a, .explore {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -277,9 +279,9 @@ body, #main { overflow-x: clip; }
   height: 42px;
   transition: transform .25s, color .25s;
 }
-.socials a:hover, .ambience:hover, .explore:hover { color: #ffac78; transform: translateY(-3px); }
+.socials a:hover, .explore:hover { color: #ffac78; transform: translateY(-3px); }
 .socials svg { width: 22px; height: 22px; }
-.ambience, .explore {
+.explore {
   padding: 0;
   gap: 12px;
   font: 900 clamp(10px, .8vw, 14px)/1.4 Lato, sans-serif;
@@ -287,15 +289,6 @@ body, #main { overflow-x: clip; }
   text-transform: uppercase;
   transition: transform .25s, color .25s;
 }
-.ambience { justify-self: end; height: 42px; }
-.waveform { gap: 3px; height: 26px; }
-.waveform i { height: 6px; width: 2px; background: currentColor; border-radius: 2px; }
-.waveform i:nth-child(2n) { height: 14px; animation-delay: -.3s; }
-.waveform i:nth-child(3) { height: 22px; animation-delay: -.65s; }
-.waveform i:nth-child(4) { height: 10px; animation-delay: -.2s; }
-.waveform i:nth-child(5) { height: 17px; animation-delay: -.55s; }
-[aria-pressed=true] .waveform i { animation-name: wave; animation-duration: .7s; animation-iteration-count: infinite; animation-direction: alternate; }
-@keyframes wave { from { transform: scaleY(.36); } to { transform: scaleY(1.28); } }
 .explore { flex-direction: column; text-shadow: 0 2px 4px #160c19; }
 .explore svg { animation: descend 2.2s ease-in-out infinite; }
 @keyframes descend { 50% { transform: translateY(5px); } }
@@ -350,8 +343,6 @@ body, #main { overflow-x: clip; }
   .lookout-actions .socials { gap: 1px; }
   .lookout-actions .socials a { width: 32px; }
   .lookout-actions .socials svg { width: 17px; }
-  .ambience { gap: 6px; font-size: 9px; letter-spacing: .1em; }
-  .waveform { gap: 2px; }
   .explore { width: 44px; height: 44px; }
   .explore span { position: absolute; clip-path: inset(50%); }
 }

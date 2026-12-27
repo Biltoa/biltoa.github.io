@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { campAudioContext } from '../lib/audio'
 import { MOBILE_EXPERIENCE } from '../lib/graphics'
 import { markProfileEvent } from '../lib/performanceProfile'
 
@@ -334,6 +333,7 @@ export function preloadUnityBuild(): Promise<void> {
  * the object the loader hands back.
  */
 const engineContexts = new Set<AudioContext>()
+const engineOutputs = new WeakMap<AudioContext, GainNode>()
 class UnityShutdownError extends Error {}
 
 let nativeAudioContext: typeof AudioContext | null = null
@@ -350,6 +350,12 @@ function hookAudioContext() {
   window.AudioContext = class extends Native {
     constructor(...args: ConstructorParameters<typeof AudioContext>) {
       super(...args)
+      // Unity resumes suspended contexts on input. Route all channels, including
+      // ones created after muting, through one volume control per player context.
+      const output = this.createGain()
+      output.connect(this.destination)
+      Object.defineProperty(this, 'destination', { value: output })
+      engineOutputs.set(this, output)
       engineContexts.add(this)
     }
   } as typeof AudioContext
@@ -362,18 +368,10 @@ function unhookAudioContext() {
   nativeAudioContext = null
 }
 
-/**
- * Silences and releases every context the engine opened.
- *
- * The camp has a context of its own and it is emphatically not ours to close —
- * it is excluded by identity rather than by heuristic.
- */
 async function silenceEngine(contexts: Iterable<AudioContext> = engineContexts) {
-  const camp = campAudioContext()
-
   for (const c of Array.from(contexts)) {
     engineContexts.delete(c)
-    if (c === camp) continue
+    engineOutputs.delete(c)
     try {
       await c.suspend()
     } catch {
@@ -675,6 +673,7 @@ export function useUnityHost(
 
     const canvas = canvasRef.current
     resizingStoppedRef.current = false
+    setMuted(false)
     if (MOBILE_EXPERIENCE) {
       canvas.width = window.innerWidth
       canvas.height = window.innerHeight
@@ -772,10 +771,10 @@ export function useUnityHost(
               return null
             }
             const ownedContexts = Array.from(engineContexts).filter(
-              (context) => !priorContexts.has(context) && context !== campAudioContext()
+              (context) => !priorContexts.has(context)
             )
             const knownContext = created.Module?.WEBAudio?.audioContext
-            if (knownContext && knownContext !== campAudioContext()) ownedContexts.push(knownContext)
+            if (knownContext) ownedContexts.push(knownContext)
             audioContextsRef.current = new Set(ownedContexts)
             if (import.meta.env.DEV) {
               canvas.dataset.unityAudioCaptured = String(ownedContexts.length)
@@ -831,32 +830,15 @@ export function useUnityHost(
   }, [autoStart, status, start])
 
   const toggleMute = useCallback(() => {
-    const contexts = new Set(audioContextsRef.current)
-    const knownContext = instanceRef.current?.Module?.WEBAudio?.audioContext
-    if (knownContext && knownContext !== campAudioContext()) contexts.add(knownContext)
-    // Some Unity versions build their graph before the instance object is
-    // populated. The constructor hook still captures those contexts globally.
-    if (contexts.size === 0) {
-      for (const context of engineContexts) {
-        if (context !== campAudioContext()) contexts.add(context)
-      }
+    const next = !muted
+    for (const context of audioContextsRef.current) {
+      const output = engineOutputs.get(context)
+      if (!output || context.state === 'closed') continue
+      output.gain.setValueAtTime(next ? 0 : 1, context.currentTime)
+      if (!next && context.state === 'suspended') void context.resume().catch(() => {})
     }
-    if (contexts.size === 0) return
-    const operations = Array.from(contexts, (context) =>
-      muted ? context.resume().catch(() => {}) : context.suspend().catch(() => {})
-    )
-    if (import.meta.env.DEV) {
-      void Promise.allSettled(operations).then(() => {
-        if (canvasRef.current) {
-          canvasRef.current.dataset.unityAudioStates = Array.from(
-            contexts,
-            (context) => context.state
-          ).join(',')
-        }
-      })
-    }
-    markProfileEvent(muted ? 'audio-resumed' : 'audio-suspended', { category: 'unity' })
-    setMuted((m) => !m)
+    markProfileEvent(next ? 'audio-muted' : 'audio-unmuted', { category: 'unity' })
+    setMuted(next)
   }, [muted])
 
   const fullscreen = useCallback(async (): Promise<boolean> => {

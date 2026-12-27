@@ -1,6 +1,6 @@
 import Rellax from 'rellax'
 import LazyLoad from 'vanilla-lazyload'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { profile } from '../data/profile'
 
@@ -26,39 +26,11 @@ export function Socials() {
   )
 }
 
-function Ambience({ paused }: { paused: boolean }) {
-  const track = useRef<HTMLAudioElement>(null)
-  const [enabled, setEnabled] = useState(false)
-  useEffect(() => {
-    const audio = track.current!
-    audio.volume = 0.36
-    const sync = () => {
-      if (enabled && !paused && !document.hidden) {
-        audio.play().catch(error => {
-          if (error.name !== 'AbortError') setEnabled(false)
-        })
-      } else audio.pause()
-    }
-    sync()
-    document.addEventListener('visibilitychange', sync)
-    return () => document.removeEventListener('visibilitychange', sync)
-  }, [enabled, paused])
-
-  return (
-    <button className="ambience" aria-label="Forest sound" aria-pressed={enabled} onClick={() => setEnabled(!enabled)}>
-      <audio ref={track} src="/audio/camp/ambience-night.mp3" loop preload="none" />
-      <span className="waveform" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></span>
-      Sound {enabled ? 'on' : 'off'}
-    </button>
-  )
-}
-
-
 function Layer({ asset, className }: { asset: string; className: string }) {
   return <img alt="" className={'scenery ' + className} data-src={'/media/forest/' + asset + '.svg'} />
 }
 
-export default function Lookout({ playing }: { playing: boolean }) {
+export default function Lookout() {
   const lookout = useRef<HTMLElement>(null)
   useEffect(() => {
     const scene = lookout.current!
@@ -127,7 +99,6 @@ export default function Lookout({ playing }: { playing: boolean }) {
             <path d="m2 2 11 8L24 2M2 10l11 8 11-8"/>
           </svg>
         </Link>
-        <Ambience paused={playing} />
       </div>
     </section>
   )

@@ -12,7 +12,7 @@ These drawings come from FreeSVG's public-domain collection, released under [CC0
 | woods.svg | [Conifer forest treeline](https://freesvg.org/conifer-forest-treeline-landscape-silhouette) |
 | flight.svg | [White Cartoon Bird Flying Animation Frames](https://freesvg.org/white-cartoon-bird-flying-animation-frames), lower row |
 
-The sky and sun use CSS gradients and a rounded element. The project thumbnails, playable build and ambience come from the original portfolio.
+The sky and sun use CSS gradients and a rounded element. The project thumbnails and playable build come from the original portfolio.
 
 Three.js renders the drift display using the sedan and cone from Kenney's [Car Kit](https://kenney.nl/assets/car-kit) and the pine and rock from the [Nature Kit](https://kenney.nl/assets/nature-kit). Both kits are CC0. The road and platform use Three.js geometry.
 

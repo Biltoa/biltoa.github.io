@@ -138,7 +138,7 @@ export default function Portfolio() {
 
   return (
     <>
-      <Lookout playing={Boolean(from)} />
+      <Lookout />
       <About playing={Boolean(from)} play={setFrom} />
       <Projects />
       {from && (
