@@ -59,13 +59,23 @@ function Layer({ asset, className }: { asset: string; className: string }) {
 }
 
 export default function Lookout({ playing }: { playing: boolean }) {
+  const lookout = useRef<HTMLElement>(null)
   useEffect(() => {
+    const scene = lookout.current!
     const loader = new LazyLoad({ elements_selector: '.scenery' })
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     let parallax: ReturnType<typeof Rellax> | undefined
+    function updateDepth() {
+      const depth = Math.min(scene.offsetHeight, Math.max(0, window.scrollY))
+      scene.style.setProperty('--depth', depth + 'px')
+    }
     function configure() {
+      window.removeEventListener('scroll', updateDepth)
+      scene.style.removeProperty('--depth')
       parallax?.destroy()
       if (!reduced.matches) {
+        updateDepth()
+        window.addEventListener('scroll', updateDepth, { passive: true })
         parallax = new Rellax('.rellax', { speed: 4, vertical: true, horizontal: false, breakpoints: [480, 1024, 1248] })
       }
     }
@@ -74,15 +84,17 @@ export default function Lookout({ playing }: { playing: boolean }) {
     return () => {
       reduced.removeEventListener('change', configure)
       parallax?.destroy()
+      window.removeEventListener('scroll', updateDepth)
       loader.destroy()
     }
   }, [])
 
   return (
-    <section className="lookout" id="home" aria-labelledby="name">
+    <section ref={lookout} className="lookout" id="home" aria-labelledby="name">
       <div className="vista">
         <div className="sun" />
         <Layer asset="peaks" className="peaks" />
+        <Layer asset="summit" className="summit" />
         <Layer asset="cirrus" className="cloud cloud-left" />
         <Layer asset="cumulus" className="cloud cloud-middle" />
         <Layer asset="cirrus" className="cloud cloud-right" />
@@ -94,17 +106,18 @@ export default function Lookout({ playing }: { playing: boolean }) {
           <h1 id="name">{profile.name}</h1>
           <p><span/>{profile.role}<span/></p>
         </div>
-        <Layer asset="mid" className="forest mid" />
-        <Layer asset="front" className="forest near" />
-        <Layer asset="pines" className="forest edge" />
-        <Layer asset="pine" className="tree fir-west" />
-        <Layer asset="pine" className="tree fir-east" />
+        <Layer asset="woods" className="forest mid" />
+        <Layer asset="overhang" className="bluff" />
+        <Layer asset="foothills" className="forest near" />
+        <Layer asset="woods" className="forest edge" />
+        <Layer asset="spruce" className="tree fir-west" />
+        <Layer asset="spruce" className="tree fir-east" />
       </div>
       <div className="rellax close-tree west" data-rellax-xs-speed="0.8" data-rellax-mobile-speed="1" data-rellax-tablet-speed="2" data-rellax-desktop-speed="4">
-        <Layer asset="pine" className="tree" />
+        <Layer asset="spruce" className="tree" />
       </div>
       <div className="rellax close-tree east" data-rellax-xs-speed="1.2" data-rellax-mobile-speed="3" data-rellax-tablet-speed="4" data-rellax-desktop-speed="5">
-        <Layer asset="pine" className="tree" />
+        <Layer asset="spruce" className="tree" />
       </div>
       <div className="lookout-actions">
         <Socials />

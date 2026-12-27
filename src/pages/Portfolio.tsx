@@ -1,39 +1,55 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import Lookout, { Socials } from '../components/Lookout'
+import Lookout from '../components/Lookout'
 import { profile } from '../data/profile'
 import { projects } from '../data/projects'
 
 const Player = lazy(() => import('../components/BookPlayer'))
 
-function About({ play }: { play: (rect: DOMRect) => void }) {
+
+const DriveScene = lazy(() => import('../components/DriveScene'))
+
+function About({ playing, play }: { playing: boolean; play: (rect: DOMRect) => void }) {
+  const drive = useRef<HTMLDivElement>(null)
+  const demo = useRef<HTMLButtonElement>(null)
+  const [nearby, setNearby] = useState(false)
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setNearby(entry.isIntersecting), { rootMargin: '340px' })
+    observer.observe(drive.current!)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <section className="profile-section content-width" id="about">
-      <h2>Hey, I’m <em>Ahmad.</em></h2>
-      <div className="intro">
-        <div>
-          <p>I’m a Unity developer based in Amman, Jordan. I build the systems behind how a game feels, from the grip of a drifting car to the way a character moves.</p>
-          <p>I’ve shipped ten games across mobile, Steam and PlayStation. I also build Unity editor tools that help artists get assets into games and developers get builds out the door.</p>
-          <div className="profile-links">
-            <a className="action-link" href={profile.resumeUrl} target="_blank" rel="noreferrer">View résumé <span>↗</span></a>
-            <Link className="text-link" to="/#projects">Browse projects ↓</Link>
-          </div>
-        </div>
-        <div id="gameplay">
-          <button className="demo" onClick={event => play(event.currentTarget.getBoundingClientRect())} aria-label="Play the Drift Controller demo">
-            <img src="/media/build/straight.webp" loading="lazy" alt="" />
-            <span className="play-icon"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 3 21 12 6 21Z" fill="currentColor"/></svg></span>
-            <span className="demo-caption">Drift Controller <small>Play demo ↗</small></span>
-          </button>
-          <p>Try the drift physics in your browser. Desktop download is about 250 MB.</p>
-        </div>
+      <div className="introduction" data-reveal>
+        <h2>Hey, I’m <em>Ahmad Bilto.</em><br />I build games and tools.</h2>
+        <a className="action-link" href={profile.resumeUrl} target="_blank" rel="noreferrer">View my résumé</a>
       </div>
-      <dl className="stats">
+      <p className="bio" data-reveal>
+        I’m a <strong>Unity developer</strong> based in Amman, Jordan. I’ve shipped <strong>ten games</strong> across mobile,
+        Steam and PlayStation. I build the systems behind how a game feels, from the grip of a drifting car
+        to the way a character moves. I also build <strong>Unity editor tools</strong> that help teams get art into games and builds into players’ hands.
+      </p>
+      <div id="gameplay" className="drive" ref={drive}>
+        <div className="rellax roadside left" data-rellax-speed="2" data-rellax-percentage=".5" />
+        <button ref={demo} className="demo" onClick={event => play(event.currentTarget.getBoundingClientRect())} aria-label="Play the Drift Controller demo">
+          <img src="/media/build/straight.webp" loading="lazy" alt="" />
+          {nearby && !playing && <Suspense fallback={null}><DriveScene /></Suspense>}
+        </button>
+        <div className="drive-copy" data-reveal>
+          <h3>Take it for<br /><em>a spin</em></h3>
+          <p>I wrote a custom drift controller in Unity. Feel how the weight shifts as you ease off the throttle, turn in and catch the slide.</p>
+          <button className="action-link" onClick={() => play(demo.current!.getBoundingClientRect())}>Play the demo</button>
+          <small>Desktop download is about 250 MB.</small>
+        </div>
+        <div className="rellax roadside right" data-rellax-speed="3" data-rellax-percentage=".5" />
+      </div>
+      <dl className="stats" data-reveal>
         {profile.stats.map(stat => (
           <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}</dd></div>
         ))}
       </dl>
-      <details className="experience">
+      <details className="experience" data-reveal>
         <summary>Work experience</summary>
         {profile.experience.map(job => (
           <article key={job.company}>
@@ -64,30 +80,15 @@ function Projects() {
     : featured ? Object.keys(highlights).map(slug => projects.find(p => p.slug === slug)!)
     : projects.filter(p => selected === 'All' || p.type === (selected === 'Games' ? 'game' : 'tool'))
 
-  const gallery = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!featured || !gallery.current) return
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        entry.target.classList.add('in-view')
-        observer.unobserve(entry.target)
-      }
-    })
-    gallery.current.querySelectorAll('.project-tile').forEach(item => observer.observe(item))
-    return () => observer.disconnect()
-  }, [featured])
-
   function filter(name: string) {
     navigate((name === 'Featured' ? '/' : '/?show=' + name) + '#projects', { replace: true })
   }
 
   return (
     <section id="projects" className="content-width portfolio-projects">
-      <div className="projects-heading">
+      <div className="projects-heading" data-reveal>
         <div>
-          <p className="kicker">Games &amp; tools</p>
-          <h2>Projects</h2>
+          <h2>Explore my<br /><em>projects</em></h2>
         </div>
         <div className="project-filters" role="group" aria-label="Filter projects">
           {filters.map(name => (
@@ -96,41 +97,32 @@ function Projects() {
         </div>
       </div>
       {tag && <button className="tag-filter" onClick={() => filter('All')}>{tag} ×</button>}
-      <div className={featured ? 'highlights' : 'project-grid'} ref={gallery} aria-live="polite">
-        {!matches.length && <p>No projects match this tag.</p>}
-        {matches.map(p => (
-          <Link className="project-tile" key={p.slug} to={'/projects/' + p.slug + '/'}>
-            <div><img src={p.thumb} alt="" loading="lazy" /></div>
-            <div className="project-description">
-              <small>{p.type === 'tool' ? 'Unity tool' : p.platforms.join(' / ')}</small>
-              <h3>{p.title}{!featured && <span aria-hidden="true">↗</span>}</h3>
-              {featured && (
-                <>
-                  <p>{highlights[p.slug]}</p>
-                  <span className="text-link">See project ↗</span>
-                </>
-              )}
-            </div>
-          </Link>
-        ))}
+      <div className="project-list">
+        <div className="rellax roadside right" data-rellax-percentage=".5" data-rellax-speed="2" />
+        <div className="rellax roadside left" data-rellax-percentage=".5" data-rellax-speed="3" />
+        <div className={featured ? 'highlights' : 'project-grid'} key={search} aria-live="polite">
+          {!matches.length && <p>No projects match this tag.</p>}
+          {matches.map(p => (
+            <Link data-reveal className="project-tile" key={p.slug} to={'/projects/' + p.slug + '/'}>
+              <div className="project-art">
+                <img src={p.thumb} alt="" loading="lazy" />
+              </div>
+              <div className="project-description">
+                <small>{p.type === 'tool' ? 'Unity tool' : p.platforms.join(' / ')}</small>
+                <h3>{p.title}{!featured && <span aria-hidden="true">↗</span>}</h3>
+                {featured && (
+                  <>
+                    <p>{highlights[p.slug]}</p>
+                    <span className="action-link">See details</span>
+                  </>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
-      {featured && <button className="action-link all-projects" onClick={() => filter('All')}>View all {projects.length} projects <span>↑</span></button>}
+      {featured && <button className="action-link all-projects" onClick={() => filter('All')}>Explore all {projects.length} projects</button>}
     </section>
-  )
-}
-
-function Contact() {
-  return (
-    <footer id="contact" className="reach-out">
-      <p className="kicker">Contact</p>
-      <h2>Let’s talk.</h2>
-      <a className="email-link" href={'mailto:' + profile.email}>{profile.email} ↗</a>
-      <Socials />
-      <div className="colophon content-width">
-        <span>© {new Date().getFullYear()} {profile.name}</span>
-        <Link to="/#home">Back to top ↑</Link>
-      </div>
-    </footer>
   )
 }
 
@@ -147,9 +139,8 @@ export default function Portfolio() {
   return (
     <>
       <Lookout playing={Boolean(from)} />
-      <About play={setFrom} />
+      <About playing={Boolean(from)} play={setFrom} />
       <Projects />
-      <Contact />
       {from && (
         <dialog ref={dialog} className="player-dialog" aria-label="Drift Controller" onCancel={() => setFrom(null)}>
           <Suspense fallback={<button onClick={() => setFrom(null)}>Cancel loading</button>}>

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import Footer from './components/Footer'
 import SeoMetadata from './components/SeoMetadata'
@@ -42,7 +42,7 @@ function Navigation() {
     const targets = sections.map(id => document.getElementById(id)!)
     function update() {
       positions.current.set(key, window.scrollY)
-      setCompact(window.scrollY > 48)
+      setCompact(window.scrollY > Math.min(400, window.innerHeight * .46))
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4
       const visible = targets.filter(el => el.getBoundingClientRect().top <= window.innerHeight * 0.33)
       setCurrent(atEnd ? 'contact' : visible[visible.length - 1]?.id || 'home')
@@ -81,6 +81,25 @@ function Navigation() {
 
 export default function App() {
   const { pathname, search } = useLocation()
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view')
+          observer.unobserve(entry.target)
+        }
+      }
+    }, { rootMargin: '0px 0px -10%' })
+    const targets = document.querySelectorAll('[data-reveal], .detail-body h2, .detail-body .panel, .gallery figure')
+    targets.forEach(el => {
+      if (el.classList.contains('in-view')) return
+      el.classList.add('awaiting-view')
+      observer.observe(el)
+    })
+    return () => observer.disconnect()
+  }, [pathname, search])
+
   useLayoutEffect(() => {
     document.documentElement.dataset.surface = 'work'
     document.documentElement.dataset.mobile = String(MOBILE_EXPERIENCE)
@@ -100,7 +119,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-      {pathname !== '/' && <Footer />}
+      <Footer />
     </>
   )
 }

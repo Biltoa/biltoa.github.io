@@ -1,23 +1,30 @@
+import { Link } from 'react-router-dom'
 import { profile } from '../data/profile'
+import { Socials } from './Lookout'
 
-/**
- * The colophon line, and nothing else.
- *
- * The old footer carried a contact call-to-action and two link columns, all of
- * which repeated what the camp already says better — and one of those columns
- * pointed at pages that no longer exist.
- */
 export default function Footer() {
   return (
-    <footer className="footer footer--slim">
-      <div className="wrap">
-        <div className="footer__base">
-          <span>
-            {profile.name} — {profile.role}
-          </span>
-          <span>{profile.location}</span>
-          <span>© {new Date().getFullYear()}</span>
+    <footer id="contact" className="reach-out">
+      <div className="content-width" data-reveal>
+        <div>
+          <h2>Let’s work<br />together</h2>
+          <a className="email-link" href={'mailto:' + profile.email}>{profile.email}</a>
         </div>
+        <nav aria-label="Footer">
+          <h3>Explore</h3>
+          <Link to="/#about">About me</Link>
+          <Link to="/#gameplay">Play the demo</Link>
+          <Link to="/?show=All#projects">All projects</Link>
+        </nav>
+        <div>
+          <h3>Get in touch</h3>
+          <Socials />
+          <a href={profile.resumeUrl} target="_blank" rel="noreferrer">View résumé ↗</a>
+        </div>
+      </div>
+      <div className="colophon content-width">
+        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <Link to="/#home">Back to top ↑</Link>
       </div>
     </footer>
   )
