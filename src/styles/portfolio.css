@@ -40,7 +40,12 @@
   --poster: Bushcraft, Impact, sans-serif;
   --font-display: var(--poster);
 }
-html { scroll-padding-top: var(--nav-h); }
+html {
+  scroll-padding-top: calc(var(--nav-h) + env(safe-area-inset-top));
+  overscroll-behavior-y: none;
+  background: #340d28;
+}
+html:has(.masthead:not(.compact)) { background: #b54254; }
 body, #main { overflow-x: clip; }
 #main { display: flow-root; }
 ::selection { background: #ffceac; color: #142041; }
@@ -51,17 +56,18 @@ body, #main { overflow-x: clip; }
   z-index: 50;
   display: grid;
   align-items: center;
-  height: clamp(90px, 13svh, 120px);
+  padding-top: env(safe-area-inset-top);
+  height: calc(clamp(90px, 13svh, 120px) + env(safe-area-inset-top));
   transition: background .35s, height .35s, color .35s, box-shadow .35s;
   color: white;
 }
 .masthead.compact {
   color: var(--ink);
-  background: #fffffff7;
-  height: var(--nav-h);
+  background: white;
+  height: calc(var(--nav-h) + env(safe-area-inset-top));
   box-shadow: 0 1px 5px #192e532b;
-  backdrop-filter: blur(12px);
 }
+
 .masthead nav {
   width: min(720px, 91%);
   margin-inline: auto;
@@ -78,8 +84,14 @@ body, #main { overflow-x: clip; }
 }
 .masthead :is([aria-current], a:hover, .monogram) { opacity: 1; }
 .masthead a:hover { transform: translateY(-3px); }
-.monogram svg { display: block; width: clamp(66px, 5.6vw, 85px); fill: white; transition: transform .35s, fill .35s; }
-.compact .monogram svg { transform: scale(.78); fill: #25242c; }
+.monogram span {
+  display: block;
+  font: 900 clamp(48px, 4.5vw, 64px)/1 var(--poster);
+  letter-spacing: 1px;
+  translate: 0 -.11em;
+  transition: transform .35s, color .35s;
+}
+.compact .monogram span { transform: scale(.78); color: #25242c; }
 
 /* Layer anchors move with the crop. Every illustration retains its native ratio. */
 .lookout {
@@ -300,7 +312,9 @@ body, #main { overflow-x: clip; }
 }
 
 @media (max-aspect-ratio: 5/4) {
-  .lookout { height: 87svh; min-height: 510px; }
+  /* Keep the wave just below the opening viewport, even with Safari's bars visible. */
+  .lookout { height: 111svh; min-height: 510px; }
+  .lookout-actions { bottom: calc(17% + env(safe-area-inset-bottom)); }
   .identity h1 { font-size: min(15vw, 16cqh); }
   .identity p { font-size: min(2.12vw, 2.1cqh); }
   .summit { top: 40%; width: 68cqh; left: 9%; }
@@ -309,11 +323,8 @@ body, #main { overflow-x: clip; }
   .cloud-middle, .cloud-east { top: 45%; width: 16cqh; }
   .sun { width: 12cqh; top: 52%; left: 62%; }
   .near { left: -20cqh; top: 52%; }
-  .west { left: -33cqh; }
-  .east { right: -33cqh; }
 }
 @media (max-aspect-ratio: 3/4) {
-  .lookout { height: 91svh; }
   .identity { top: 30%; }
   .identity h1 { font-size: 15.8vw; }
   .identity p { font-size: 2.65vw; gap: .7em; letter-spacing: .11em; }
@@ -326,18 +337,16 @@ body, #main { overflow-x: clip; }
   .near { width: 68cqh; top: 53%; left: -30cqh; }
   .fir-east { right: -16cqh; top: 58%; }
   .fir-west { left: -16cqh; }
-  .east { right: -38cqh; top: 49%; }
-  .west { left: -38cqh; top: 51%; }
   .birds { width: 7%; top: 48%; }
   .pair-two { width: 4%; top: 46%; }
 }
 @media (max-width: 680px) {
   :root[data-surface='work'] { --nav-h: 63px; }
-  .masthead { height: 78px; }
-  .masthead nav { width: 96%; grid-template-columns: 1fr 1fr 1.05fr 1.28fr 1.1fr; }
+  .masthead { height: calc(78px + env(safe-area-inset-top)); }
+  .masthead nav { width: 96%; grid-template-columns: 1fr 1fr 1fr 1.1fr .9fr; }
   .masthead a { font-size: clamp(13px, 3.4vw, 17px); }
-  .monogram svg { width: clamp(37px, 11vw, 58px); }
-  .lookout-actions { inset: auto 7% 12%; align-items: center; }
+  .monogram span { font-size: clamp(32px, 9vw, 44px); }
+  .lookout-actions { inset-inline: 7%; align-items: center; }
   .lookout-actions .socials { gap: 1px; }
   .lookout-actions .socials a { width: 32px; }
   .lookout-actions .socials svg { width: 17px; }
@@ -345,9 +354,9 @@ body, #main { overflow-x: clip; }
   .explore span { position: absolute; clip-path: inset(50%); }
 }
 @media (max-height: 540px) and (orientation: landscape) {
-  .masthead { height: 60px; }
+  .masthead { height: calc(60px + env(safe-area-inset-top)); }
   .masthead nav { max-width: 540px; }
-  .monogram svg { width: 48px; }
+  .monogram span { font-size: 35px; }
   .identity h1 { font-size: 16svh; }
   .identity p { font-size: 2.7svh; }
   .lookout { height: 100svh; min-height: 350px; }
@@ -429,17 +438,10 @@ body, #main { overflow-x: clip; }
   position: relative;
   padding: 0;
 }
-.demo img {
-  width: 86%;
-  aspect-ratio: 16/9;
-  object-fit: cover;
-  border-radius: 20px;
-  box-shadow: 0 20px 40px #1e2f5330;
-}
-.demo:has(canvas:not(.ready)) img { animation: reveal .3s .4s backwards; }
+.demo img { width: 100%; aspect-ratio: 4 / 3; }
 .demo:has(canvas.ready) img { visibility: hidden; }
 .demo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.demo canvas.ready { animation: enter-copy .6s var(--ease); }
+
 .drive-copy small { display: block; margin-top: 14px; color: var(--ink-3); }
 .drive-copy p { max-width: 415px; margin: 24px 0; }
 .roadside {
@@ -658,16 +660,17 @@ html:has(.player-dialog[open]) { overflow: hidden; }
   margin-top: clamp(65px, 7vw, 120px);
   display: flex;
   justify-content: space-between;
-  padding-block: 30px;
+  padding-block: 30px calc(30px + env(safe-area-inset-bottom));
   border-top: 1px solid #ffffff30;
   font-size: 15px;
+}
+@media (max-width: 1050px), (pointer: coarse), (max-aspect-ratio: 5/4) {
+  .close-tree, .roadside { display: none; }
 }
 @media (max-width: 1050px) {
   .content-width { width: 87%; }
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats dt { font-size: 11px; letter-spacing: .06em; }
-  .roadside.left { left: -27vw; }
-  .roadside.right { right: -27vw; }
 }
 @media (max-width: 760px) {
   .drive, .highlights .project-tile, .experience article { grid-template-columns: 100%; gap: 26px; }
@@ -681,10 +684,10 @@ html:has(.player-dialog[open]) { overflow: hidden; }
   .highlights { row-gap: 84px; }
   .highlights .project-description p { margin: 14px 0 22px; font-size: 17px; }
   .highlights .project-description small { margin-bottom: 10px; }
+  .reach-out .socials { justify-content: flex-start; margin: 0 0 5px -11px; gap: 0; }
+  .reach-out .socials a { width: 44px; height: 44px; flex: none; }
   .reach-out > div:first-child { grid-template-columns: 1fr 1fr; gap: 40px 16px; }
   .reach-out > div:first-child > div:first-child { grid-column: 1 / -1; }
-  .roadside.left { left: -25vw; }
-  .roadside.right { right: -25vw; }
 }
 @media (max-width: 560px) {
   .project-grid { grid-template-columns: 100%; gap: 48px; }

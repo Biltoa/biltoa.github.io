@@ -56,6 +56,11 @@ function Navigation() {
     }
   }, [landing, key])
 
+  useLayoutEffect(() => {
+    const theme = document.querySelector('meta[name="theme-color"]')
+    theme?.setAttribute('content', compact || !landing ? '#ffffff' : '#b54254')
+  }, [compact, landing])
+
   const navLink = (id: string) => (
     <Link to={'/#' + id} aria-current={(landing ? current : 'projects') === id ? 'location' : undefined}>
       {id}
@@ -67,10 +72,7 @@ function Navigation() {
         {navLink('home')}
         {navLink('about')}
         <Link className="monogram" to="/#home" aria-label="Ahmad Bilto home">
-          <svg viewBox="0 0 88 52" fill="currentColor" aria-hidden="true">
-            <path d="M0 48 31 4h12l9 44H40l-6-30-10 15h9l2 9H18l-4 6Z"/>
-            <path fillRule="evenodd" d="M47 4h25c14 0 17 15 6 22 10 6 5 22-8 22H56l-2-10h15c5 0 6-8 0-8H52l-2-9h19c5 0 6-8 1-8H49Z"/>
-          </svg>
+          <span aria-hidden="true">AB</span>
         </Link>
         {navLink('projects')}
         {navLink('contact')}

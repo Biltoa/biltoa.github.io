@@ -125,7 +125,7 @@ export default function DriveScene() {
       place(rock, .72, 2.38, -1.54, -.7, '#9b475b')
       ready = true
       queue()
-    }).catch(() => { /* The gameplay screenshot remains visible if WebGL assets fail. */ })
+    }).catch(() => { /* The diorama poster remains visible if WebGL assets fail. */ })
 
     return () => {
       disposed = true

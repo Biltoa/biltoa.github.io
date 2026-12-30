@@ -33,7 +33,7 @@ function About({ playing, play }: { playing: boolean; play: (rect: DOMRect) => v
       <div id="gameplay" className="drive" ref={drive}>
         <div className="rellax roadside left" data-rellax-speed="2" data-rellax-percentage=".5" />
         <button ref={demo} className="demo" onClick={event => play(event.currentTarget.getBoundingClientRect())} aria-label="Play the Drift Controller demo">
-          <img src="/media/build/straight.webp" loading="lazy" alt="" />
+          <img src="/media/build/diorama.webp" loading="lazy" alt="" />
           {nearby && !playing && <Suspense fallback={null}><DriveScene /></Suspense>}
         </button>
         <div className="drive-copy" data-reveal>
